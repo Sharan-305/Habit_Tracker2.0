@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Habit Tracker 2.0 - AI Productivity App</title>
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <!-- Custom Styles -->
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="light-mode">
+
+  <!-- Main Application Wrapper -->
+  <div class="app-container">
+
+    <!-- Top Navigation Header -->
+    <header class="top-nav">
+      <div class="nav-brand">
+        <div class="brand-icon">
+          <i class="fa-solid fa-bolt"></i>
+        </div>
+        <span class="brand-title">Smart Habit Tracker <span class="badge-v2">2.0</span></span>
+      </div>
+
+      <nav class="nav-links">
+        <button class="nav-btn active" data-view="view-dashboard"><i class="fa-solid fa-chart-line"></i> Dashboard</button>
+        <button class="nav-btn" data-view="view-habits"><i class="fa-solid fa-list-check"></i> Habits</button>
+        <button class="nav-btn" data-view="view-calendar"><i class="fa-solid fa-calendar-days"></i> Calendar</button>
+        <button class="nav-btn" data-view="view-analytics"><i class="fa-solid fa-chart-pie"></i> Analytics</button>
+        <button class="nav-btn" data-view="view-gamification"><i class="fa-solid fa-trophy"></i> Gamification</button>
+        <button class="nav-btn" data-view="view-mood-journal"><i class="fa-solid fa-face-smile"></i> Mood & Journal</button>
+        <button class="nav-btn" data-view="view-ai-assistant"><i class="fa-solid fa-wand-magic-sparkles"></i> AI Assistant</button>
+        <button class="nav-btn" data-view="view-reports"><i class="fa-solid fa-file-invoice"></i> Reports</button>
+        <button class="nav-btn" data-view="view-settings"><i class="fa-solid fa-gear"></i> Settings</button>
+      </nav>
+
+      <div class="user-profile-chip" id="userProfileBtn">
+        <span class="level-badge" id="navUserLevel">Lvl 1</span>
+        <span class="user-name" id="navUserName">Alex Johnson</span>
+        <div class="avatar-circle" id="navUserAvatar">👤</div>
+      </div>
+    </header>
+
+    <!-- Top Purple Banner Container (Styled matching reference image) -->
+    <div class="purple-banner">
+      <div class="banner-header">
+        <div>
+          <div class="eyebrow">
+            <span class="status-dot"></span> DAILY GROWTH & PRODUCTIVITY
+          </div>
+          <h1 id="welcomeHeading">Smart Habit Tracker 2.0</h1>
+          <p class="hero-copy">
+            Build consistency, track progress, earn achievements, and leverage AI insights daily.
+          </p>
+        </div>
+        <div class="floating-badge">
+          <i class="fa-solid fa-cloud-bolt cloud-icon"></i>
+        </div>
+      </div>
+
+      <!-- 4 Widgets Grid -->
+      <div class="widgets-grid">
+        <!-- Widget 1: Gauge -->
+        <div class="widget-card gauge-widget">
+          <div class="widget-title">Daily Score</div>
+          <div class="gauge-container">
+            <svg class="gauge-svg" viewBox="0 0 100 100">
+              <circle class="gauge-bg" cx="50" cy="50" r="40" />
+              <circle class="gauge-fill" id="gaugeCircle" cx="50" cy="50" r="40" />
+            </svg>
+            <div class="gauge-center">
+              <span class="gauge-value" id="completionRateText">0%</span>
+              <i class="fa-solid fa-bolt bolt-icon"></i>
+            </div>
+          </div>
+        </div>
+
+        <!-- Widget 2: Sparkline -->
+        <div class="widget-card stat-chart-widget">
+          <div class="widget-title">Completed Today</div>
+          <div class="stat-row">
+            <span class="big-stat" id="completedToday">0</span>
+            <span class="trend-badge" id="completedTodayTrend">+100%</span>
+          </div>
+          <div class="sparkline-container">
+            <svg class="sparkline-svg" viewBox="0 0 200 60" preserveAspectRatio="none">
+              <defs>
+                <linearGradient id="sparklineGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#7C65F6" stop-opacity="0.35"/>
+                  <stop offset="100%" stop-color="#7C65F6" stop-opacity="0.0"/>
+                </linearGradient>
+              </defs>
+              <path d="M0 45 Q 30 40, 60 42 T 120 25 T 160 15 T 200 30 L 200 60 L 0 60 Z" fill="url(#sparklineGrad)" />
+              <path d="M0 45 Q 30 40, 60 42 T 120 25 T 160 15 T 200 30" fill="none" stroke="#7C65F6" stroke-width="3" stroke-linecap="round" />
+            </svg>
+          </div>
+        </div>
+
+        <!-- Widget 3: Donut -->
+        <div class="widget-card donut-widget">
+          <div class="widget-title">Active Habits</div>
+          <div class="donut-container">
+            <svg class="donut-svg" viewBox="0 0 100 100">
+              <circle class="donut-bg" cx="50" cy="50" r="38" />
+              <circle class="donut-fill" id="donutCircle" cx="50" cy="50" r="38" />
+            </svg>
+            <div class="donut-center">
+              <span class="donut-value" id="totalHabits">0</span>
+              <span class="donut-label">total</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Widget 4: Status -->
+        <div class="widget-card status-widget">
+          <div class="status-chart-bg">
+            <svg viewBox="0 0 200 50" preserveAspectRatio="none">
+              <defs>
+                <linearGradient id="statusGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#00C896" stop-opacity="0.25"/>
+                  <stop offset="100%" stop-color="#00C896" stop-opacity="0.0"/>
+                </linearGradient>
+              </defs>
+              <path d="M0 10 Q 50 12, 100 8 T 200 10 L 200 50 L 0 50 Z" fill="url(#statusGrad)" />
+              <path d="M0 10 Q 50 12, 100 8 T 200 10" fill="none" stroke="#00C896" stroke-width="2.5" />
+            </svg>
+          </div>
+          <div class="status-info">
+            <div class="widget-title">Tracker Status</div>
+            <div class="active-badge">
+              <span class="pulse-dot"></span> ACTIVE
+            </div>
+          </div>
+          <div class="uptime-text">
+            Best Streak: <strong id="bestStreak">0</strong> days streak 🔥
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================================================== -->
+    <!-- VIEW 1: DASHBOARD -->
+    <!-- ========================================================================== -->
+    <main id="view-dashboard" class="view-section active">
+      <div class="dashboard-grid">
+        <!-- Main Column -->
+        <div class="dash-main">
+          <!-- Level XP Bar -->
+          <div class="card level-card">
+            <div class="level-card-header">
+              <div>
+                <span class="card-subtitle">Gamification Progress</span>
+                <h3>Level <span id="dashLevelNum">1</span> Explorer</h3>
+              </div>
+              <div class="coins-chip">
+                <i class="fa-solid fa-coins"></i> <span id="dashCoins">120</span> Coins
+              </div>
+            </div>
+            <div class="xp-progress-bar">
+              <div class="xp-fill" id="xpFill" style="width: 45%;"></div>
+            </div>
+            <div class="xp-text">
+              <span id="dashXpText">450 / 600 XP</span>
+              <span class="xp-to-next">150 XP to Level Up!</span>
+            </div>
+          </div>
+
+          <!-- Today's Habits Section -->
+          <div class="card">
+            <div class="card-header-inline">
+              <div>
+                <h2>Today's Habits</h2>
+                <p class="card-desc">Click checkbox to complete habit or log details</p>
+              </div>
+              <div class="action-buttons">
+                <button class="btn btn-outline" id="openAiModalBtn"><i class="fa-solid fa-wand-magic-sparkles"></i> AI Smart Add</button>
+                <button class="btn btn-primary" id="openAddHabitBtn"><i class="fa-solid fa-plus"></i> Add Habit</button>
+              </div>
+            </div>
+            <ul id="dashHabitList" class="habit-list"></ul>
+          </div>
+        </div>
+
+        <!-- Sidebar Column -->
+        <div class="dash-sidebar">
+          <!-- Daily Quote -->
+          <div class="card quote-card">
+            <i class="fa-solid fa-quote-left quote-icon"></i>
+            <p class="quote-text" id="quoteText">"We are what we repeatedly do. Excellence, then, is not an act, but a habit."</p>
+            <span class="quote-author" id="quoteAuthor">— Aristotle</span>
+          </div>
+
+          <!-- AI Productivity Tip -->
+          <div class="card ai-tip-card">
+            <div class="ai-tip-header">
+              <i class="fa-solid fa-brain"></i> AI Habit Insight
+            </div>
+            <p id="aiTipText">You are 40% more consistent with morning habits! Try scheduling reading before 9 AM.</p>
+          </div>
+
+          <!-- Recent Activity -->
+          <div class="card">
+            <h3>Recent Activity</h3>
+            <ul class="activity-feed" id="activityFeed">
+              <li><i class="fa-solid fa-circle-check icon-completed"></i> Completed <strong>Morning Meditation</strong> (+50 XP)</li>
+              <li><i class="fa-solid fa-fire icon-fire"></i> Reached 5-day streak on <strong>Drink Water</strong></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- ========================================================================== -->
+    <!-- VIEW 2: HABITS MANAGEMENT -->
+    <!-- ========================================================================== -->
+    <main id="view-habits" class="view-section">
+      <div class="card">
+        <div class="card-header-inline">
+          <div>
+            <h2>Habit Management</h2>
+            <p class="card-desc">Search, filter, edit, archive, and create new habits</p>
+          </div>
+          <button class="btn btn-primary" id="openAddHabitBtn2"><i class="fa-solid fa-plus"></i> Add New Habit</button>
+        </div>
+
+        <!-- Search & Filters Toolbar -->
+        <div class="toolbar-row">
+          <div class="search-box">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" id="habitSearchInput" placeholder="Search habits by name or description...">
+          </div>
+
+          <div class="filter-group">
+            <select id="categoryFilter">
+              <option value="ALL">All Categories</option>
+              <option value="Health">Health</option>
+              <option value="Fitness">Fitness</option>
+              <option value="Study">Study</option>
+              <option value="Work">Work</option>
+              <option value="Finance">Finance</option>
+              <option value="Reading">Reading</option>
+              <option value="Meditation">Meditation</option>
+            </select>
+
+            <select id="priorityFilter">
+              <option value="ALL">All Priorities</option>
+              <option value="High">High Priority</option>
+              <option value="Medium">Medium Priority</option>
+              <option value="Low">Low Priority</option>
+            </select>
+          </div>
+        </div>
+
+        <ul id="fullHabitList" class="habit-list"></ul>
+      </div>
+    </main>
+
+    <!-- ========================================================================== -->
+    <!-- VIEW 3: CALENDAR VIEW (iOS THEME) -->
+    <!-- ========================================================================== -->
+    <main id="view-calendar" class="view-section">
+      <div class="ios-calendar-wrapper">
+        <!-- Main iOS Calendar Card -->
+        <div class="ios-calendar-card">
+          <div class="ios-cal-header">
+            <div class="ios-header-left">
+              <h2 id="calendarMonthTitle" class="ios-month-title">August 2026</h2>
+              <button class="ios-today-btn" id="todayMonthBtn">Today</button>
+            </div>
+            <div class="ios-header-right">
+              <button class="ios-nav-btn" id="prevMonthBtn" aria-label="Previous Month"><i class="fa-solid fa-chevron-left"></i></button>
+              <button class="ios-nav-btn" id="nextMonthBtn" aria-label="Next Month"><i class="fa-solid fa-chevron-right"></i></button>
+            </div>
+          </div>
+
+          <div class="ios-cal-table">
+            <div class="ios-weekdays-row">
+              <div class="ios-weekday">SUN</div>
+              <div class="ios-weekday">MON</div>
+              <div class="ios-weekday">TUE</div>
+              <div class="ios-weekday">WED</div>
+              <div class="ios-weekday">THU</div>
+              <div class="ios-weekday">FRI</div>
+              <div class="ios-weekday">SAT</div>
+            </div>
+            <div id="calendarGrid" class="ios-grid-body"></div>
+          </div>
+        </div>
+
+        <!-- iOS Selected Date Habits & Agenda Widget Card -->
+        <div class="ios-agenda-card" id="calDateDetailsCard">
+          <div class="ios-agenda-header">
+            <div class="ios-agenda-badge"><i class="fa-solid fa-calendar-check"></i> Agenda</div>
+            <h3 id="calSelectedDateText">Today</h3>
+          </div>
+          <div id="calDateHabitsList" class="ios-agenda-list"></div>
+        </div>
+      </div>
+    </main>
+
+    <!-- ========================================================================== -->
+    <!-- VIEW 4: ANALYTICS -->
+    <!-- ========================================================================== -->
+    <main id="view-analytics" class="view-section">
+      <div class="analytics-grid">
+        <!-- Line Chart Card -->
+        <div class="card">
+          <h3>Completion Trend (Last 7 Days)</h3>
+          <div class="chart-container">
+            <canvas id="lineChartCanvas"></canvas>
+          </div>
+        </div>
+
+        <!-- Pie Chart Card -->
+        <div class="card">
+          <h3>Habits by Category</h3>
+          <div class="chart-container">
+            <canvas id="pieChartCanvas"></canvas>
+          </div>
+        </div>
+
+        <!-- Heatmap Card -->
+        <div class="card full-width">
+          <h3>Habit-Heat Map</h3>
+          <p class="card-desc">Visual representation of daily habit completion consistency over the year</p>
+          <div class="heatmap-grid" id="heatmapGrid"></div>
+        </div>
+      </div>
+    </main>
+
+    <!-- ========================================================================== -->
+    <!-- VIEW 5: GAMIFICATION -->
+    <!-- ========================================================================== -->
+    <main id="view-gamification" class="view-section">
+      <div class="card">
+        <h2>Badges & Achievements</h2>
+        <p class="card-desc">Unlock milestones by keeping daily habit streaks and logging activities</p>
+
+        <div class="badges-grid">
+          <div class="badge-card unlocked">
+            <div class="badge-icon">🌱</div>
+            <h4>Beginner</h4>
+            <p>1 Day Completed</p>
+            <span class="badge-xp">+50 XP</span>
+          </div>
+          <div class="badge-card unlocked">
+            <div class="badge-icon">🔥</div>
+            <h4>Consistent Performer</h4>
+            <p>7-Day Streak</p>
+            <span class="badge-xp">+150 XP</span>
+          </div>
+          <div class="badge-card unlocked">
+            <div class="badge-icon">⚡</div>
+            <h4>Habit Builder</h4>
+            <p>15-Day Streak</p>
+            <span class="badge-xp">+300 XP</span>
+          </div>
+          <div class="badge-card locked">
+            <div class="badge-icon">👑</div>
+            <h4>Discipline Master</h4>
+            <p>30-Day Streak</p>
+            <span class="badge-xp">+500 XP</span>
+          </div>
+          <div class="badge-card locked">
+            <div class="badge-icon">🚀</div>
+            <h4>Productivity Expert</h4>
+            <p>100-Day Streak</p>
+            <span class="badge-xp">+1000 XP</span>
+          </div>
+          <div class="badge-card locked">
+            <div class="badge-icon">🏆</div>
+            <h4>Habit Champion</h4>
+            <p>365-Day Streak</p>
+            <span class="badge-xp">+5000 XP</span>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- ========================================================================== -->
+    <!-- VIEW 6: MOOD & JOURNAL -->
+    <!-- ========================================================================== -->
+    <main id="view-mood-journal" class="view-section">
+      <div class="dashboard-grid">
+        <!-- Mood Selector Card -->
+        <div class="card">
+          <h2>Daily Mood Tracker</h2>
+          <p class="card-desc">How are you feeling today?</p>
+          <div class="mood-selector" id="moodSelector">
+            <button class="mood-btn" data-mood="Excellent">😄<span>Excellent</span></button>
+            <button class="mood-btn" data-mood="Happy">😊<span>Happy</span></button>
+            <button class="mood-btn" data-mood="Neutral">😐<span>Neutral</span></button>
+            <button class="mood-btn" data-mood="Stressed">😫<span>Stressed</span></button>
+            <button class="mood-btn" data-mood="Sad">😢<span>Sad</span></button>
+          </div>
+          <div id="moodStatusMsg" class="status-msg"></div>
+        </div>
+
+        <!-- Reflection Journal -->
+        <div class="card">
+          <h2>Journal & Reflection</h2>
+          <form id="journalForm">
+            <input type="text" id="journalTitle" placeholder="Journal Title (e.g. Daily Gratitude)" required>
+            <textarea id="journalContent" rows="4" placeholder="Write your thoughts, accomplishments, and reflections..." required></textarea>
+            <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> Save Journal Entry</button>
+          </form>
+
+          <div class="journal-feed" id="journalFeed"></div>
+        </div>
+      </div>
+    </main>
+
+    <!-- ========================================================================== -->
+    <!-- VIEW 7: AI ASSISTANT -->
+    <!-- ========================================================================== -->
+    <main id="view-ai-assistant" class="view-section">
+      <div class="card">
+        <h2><i class="fa-solid fa-wand-magic-sparkles"></i> AI Habit Generator & Assistant</h2>
+        <p class="card-desc">Type any habit request in natural language and AI will parse it into a structured habit!</p>
+
+        <div class="ai-input-wrapper">
+          <input type="text" id="aiPromptInput" placeholder="e.g. Drink 3 litres of water every day at 8 AM">
+          <button class="btn btn-primary" id="runAiParseBtn"><i class="fa-solid fa-robot"></i> Generate Habit</button>
+        </div>
+
+        <div id="aiResultCard" class="ai-result-box hidden"></div>
+      </div>
+    </main>
+
+    <!-- ========================================================================== -->
+    <!-- VIEW 8: REPORTS -->
+    <!-- ========================================================================== -->
+    <main id="view-reports" class="view-section">
+      <div class="card">
+        <h2>Habit Reports & Export</h2>
+        <p class="card-desc">Generate detailed reports of your habit logs and export data</p>
+
+        <div class="report-controls">
+          <button class="btn btn-outline" id="exportCsvBtn"><i class="fa-solid fa-file-csv"></i> Export to CSV</button>
+          <button class="btn btn-primary" id="exportPdfBtn"><i class="fa-solid fa-file-pdf"></i> Download PDF Summary</button>
+        </div>
+
+        <div class="table-responsive">
+          <table class="report-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Habit Name</th>
+                <th>Category</th>
+                <th>Status</th>
+                <th>Time Spent</th>
+              </tr>
+            </thead>
+            <tbody id="reportTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+
+    <!-- ========================================================================== -->
+    <!-- VIEW 9: SETTINGS -->
+    <!-- ========================================================================== -->
+    <main id="view-settings" class="view-section">
+      <div class="card">
+        <h2>Application Settings</h2>
+        
+        <div class="setting-item">
+          <div>
+            <h4>Theme Mode</h4>
+            <p class="setting-desc">Switch between Light and Dark mode interface</p>
+          </div>
+          <button class="btn btn-outline" id="themeToggleBtn"><i class="fa-solid fa-moon"></i> Toggle Theme</button>
+        </div>
+      </div>
+    </main>
+
+  </div>
+
+  <!-- ========================================================================== -->
+  <!-- MODAL 1: ADD / EDIT HABIT -->
+  <!-- ========================================================================== -->
+  <div class="modal-backdrop hidden" id="habitModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="modalTitle">Add New Habit</h3>
+        <button class="close-btn" id="closeHabitModalBtn">&times;</button>
+      </div>
+      <form id="habitModalForm">
+        <input type="hidden" id="modalHabitId">
+        
+        <div class="form-group">
+          <label>Habit Name</label>
+          <input type="text" id="mName" placeholder="e.g. Read 20 Pages of a Book" required>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Category</label>
+            <select id="mCategory">
+              <option value="Health">Health</option>
+              <option value="Fitness">Fitness</option>
+              <option value="Study">Study</option>
+              <option value="Work">Work</option>
+              <option value="Finance">Finance</option>
+              <option value="Reading">Reading</option>
+              <option value="Meditation">Meditation</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Priority</label>
+            <select id="mPriority">
+              <option value="High">High</option>
+              <option value="Medium" selected>Medium</option>
+              <option value="Low">Low</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Target Value</label>
+            <input type="number" id="mTargetValue" value="1" min="1" required>
+          </div>
+          <div class="form-group">
+            <label>Unit</label>
+            <input type="text" id="mUnit" placeholder="e.g. mins, pages, litres, times" value="times" required>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" id="cancelHabitModalBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Habit</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 3D Floating Ball & Circle Custom Cursor -->
+  <div class="custom-cursor-circle" id="customCursorCircle"></div>
+  <div class="custom-cursor-dot" id="customCursorDot"></div>
+
+  <!-- Scripts -->
+  <script src="js/app.js"></script>
+</body>
+</html>
